@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { CsvButton } from '../components/Actions'
 import { TypeMark } from '../components/Lists'
 import { Choice, Empty, Name, PageHeader, Section } from '../components/Page'
 import { BOARD_EVENT, clearBoard, readBoard, removeBoardItem, type BoardItem, type BoardItemType } from '../lib/researchBoard'
@@ -23,7 +24,18 @@ export default function ResearchBoard() {
   return (
     <>
       <PageHeader title="Research board" note="Records you saved. They are kept until you close this browser tab.">
-        {items.length > 0 && <button type="button" onClick={clearBoard}>Clear board</button>}
+        {items.length > 0 && (
+          <CsvButton
+            name="research-board"
+            rows={items}
+            columns={[
+              { label: 'kind', value: item => item.type },
+              { label: 'title', value: item => item.title },
+              { label: 'details', value: item => item.subtitle },
+              { label: 'link', value: item => location.origin + item.href },
+            ]}
+          />
+        )}{items.length > 0 && <button type="button" onClick={clearBoard}>Clear board</button>}
       </PageHeader>
       {!items.length && (
         <Empty>
