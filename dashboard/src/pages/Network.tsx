@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { api } from '../api'
-import { CopyLinkButton } from '../components/Actions'
+import { CopyLinkButton, CsvButton } from '../components/Actions'
 import { BarList } from '../components/Charts'
 import { DataTable } from '../components/DataTable'
 import { RankList } from '../components/Lists'
@@ -16,6 +16,7 @@ import { compact, count, full } from '../lib/format'
 import { menuValue, positiveId, yearValue } from '../lib/filterValues'
 import { nameIncludes } from '../lib/nameMatch'
 import { navigate } from '../lib/navigate'
+import { papersWithCenter } from '../lib/network'
 import { useUrlState } from '../lib/urlState'
 
 const DEFAULTS = { author: '', target: '', target_name: '', limit: '50', min_weight: '1', start_year: '', end_year: '', highlight: '' }
@@ -61,7 +62,9 @@ function NetworkPage() {
     next.delete('author')
     navigate(next.size ? `/network?${next}` : '/network')
   }
-  const found = filters.highlight && g ? g.nodes.filter(n => nameIncludes(n.name, filters.highlight)).length : undefined
+  const matchingPeople = g?.nodes.filter(n => nameIncludes(n.name, filters.highlight)) ?? []
+  const shared = showTable && g ? papersWithCenter(g) : undefined
+  const found = filters.highlight && g ? matchingPeople.length : undefined
 
   return (
     <>
@@ -97,12 +100,23 @@ function NetworkPage() {
             : <Empty><p>No coauthor matches these filters. Lower the number of papers together, or widen the years.</p></Empty>}
           <details open={showTable} onToggle={e => setShowTable(e.currentTarget.open)}>
             <summary>Everyone in this network as a table</summary>
-            {showTable && <DataTable rows={g.nodes.filter(n => !filters.highlight || nameIncludes(n.name, filters.highlight))} rowKey={n => n.id} caption="People in this network" columns={[
-              { key: 'name', label: 'Name', render: n => <a href={`/authors/${n.id}`}><Name>{n.name}</Name></a>, value: n => n.name },
-              { key: 'papers', label: 'Papers', render: n => full(n.publications), value: n => n.publications, numeric: true },
-              { key: 'coauthors', label: 'Coauthors', wide: true, render: n => full(n.collaborators), value: n => n.collaborators, numeric: true },
-              { key: 'center', label: 'Center', render: n => n.id === g.center_id ? 'Now' : <button type="button" className="plain" onClick={() => centerOn(n.id)}>Move here</button> },
-            ]} />}
+            {showTable && <>
+              <div className="actions">
+                <CsvButton name="people in this network" label="Export matching people as CSV" rows={matchingPeople} columns={[
+                  { label: 'Name', value: n => n.name },
+                  { label: 'Papers', value: n => n.publications },
+                  { label: 'Coauthors', value: n => n.collaborators },
+                  { label: 'Center', value: n => n.id === g.center_id ? 'Now' : null },
+                  { label: 'Papers with the center', value: n => shared?.get(n.id) },
+                ]} />
+              </div>
+              <DataTable rows={matchingPeople} rowKey={n => n.id} caption="People in this network" columns={[
+                { key: 'name', label: 'Name', render: n => <a href={`/authors/${n.id}`}><Name>{n.name}</Name></a>, value: n => n.name },
+                { key: 'papers', label: 'Papers', render: n => full(n.publications), value: n => n.publications, numeric: true },
+                { key: 'coauthors', label: 'Coauthors', wide: true, render: n => full(n.collaborators), value: n => n.collaborators, numeric: true },
+                { key: 'center', label: 'Center', render: n => n.id === g.center_id ? 'Now' : <button type="button" className="plain" onClick={() => centerOn(n.id)}>Move here</button> },
+              ]} />
+            </>}
           </details>
         </Section>
       )}
