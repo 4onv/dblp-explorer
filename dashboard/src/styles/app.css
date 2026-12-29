@@ -380,5 +380,5 @@ h3 + .bar-list { margin-top: 12px; }
   .section-header { break-inside: avoid; break-after: avoid; }
   .records li, .rank-list li, tr, .cards > li { break-inside: avoid; }
   a { text-decoration: none; }
-  .bar-list i, .bar-list b, .type-mark { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .bar-list i, .bar-list b, .type-mark, .legend i { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
